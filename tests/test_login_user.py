@@ -1,8 +1,7 @@
 import allure
-import requests
 
+from api import StellarBurgersAPI 
 from data import (INVALID_LOGIN_DATA, INCORRECT_LOGIN_MESSAGE)
-from urls import LOGIN_USER_URL
 
 
 @allure.feature('Логин пользователя')
@@ -10,9 +9,7 @@ class TestLoginUser:
 
     @allure.title('Вход под существующим пользователем')
     def test_login_registered_user_success(self, registered_user):
-        response = requests.post(
-            LOGIN_USER_URL,
-            json={'email': registered_user['user_data']['email'], 'password': registered_user['user_data']['password']})
+        response = StellarBurgersAPI.login_user({'email': registered_user['user_data']['email'], 'password': registered_user['user_data']['password']})
 
         response_data = response.json()
 
@@ -25,7 +22,7 @@ class TestLoginUser:
 
     @allure.title('Вход с неверным логином и паролем')
     def test_login_with_invalid_credentials_returns_error(self):
-        response = requests.post(LOGIN_USER_URL, json=INVALID_LOGIN_DATA)
+        response = StellarBurgersAPI.login_user(INVALID_LOGIN_DATA)
 
         response_data = response.json()
 

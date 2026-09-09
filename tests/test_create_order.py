@@ -1,8 +1,7 @@
 import allure
-import requests
 
+from api import StellarBurgersAPI
 from data import (INVALID_INGREDIENT_HASH, INGREDIENTS_REQUIRED_MESSAGE)
-from urls import ORDERS_URL
 
 
 @allure.feature('Создание заказа')
@@ -10,11 +9,7 @@ class TestCreateOrder:
 
     @allure.title('Создание заказа с авторизацией')
     def test_create_order_with_authorization_success(self, registered_user, ingredient_ids):
-        response = requests.post(
-            ORDERS_URL,
-            json={'ingredients': ingredient_ids},
-            headers={'Authorization': registered_user['access_token']}
-        )
+        response = StellarBurgersAPI.create_order(ingredient_ids, registered_user['access_token'])
 
         response_data = response.json()
 
@@ -25,7 +20,7 @@ class TestCreateOrder:
 
     @allure.title('Создание заказа без авторизации')
     def test_create_order_without_authorization_success(self, ingredient_ids):
-        response = requests.post(ORDERS_URL, json={'ingredients': ingredient_ids})
+        response = StellarBurgersAPI.create_order(ingredient_ids)
 
         response_data = response.json()
 
@@ -35,7 +30,7 @@ class TestCreateOrder:
 
     @allure.title('Создание заказа с ингредиентами')
     def test_create_order_with_ingredients_success(self, ingredient_ids):
-        response = requests.post(ORDERS_URL, json={'ingredients': ingredient_ids})
+        response = StellarBurgersAPI.create_order(ingredient_ids)
 
         response_data = response.json()
 
@@ -44,7 +39,7 @@ class TestCreateOrder:
 
     @allure.title('Создание заказа без ингредиентов')
     def test_create_order_without_ingredients_returns_error(self):
-        response = requests.post(ORDERS_URL, json={'ingredients': []})
+        response = StellarBurgersAPI.create_order([])
 
         response_data = response.json()
 
@@ -54,6 +49,6 @@ class TestCreateOrder:
 
     @allure.title('Создание заказа с неверным хешем ингредиента')
     def test_create_order_with_invalid_ingredient_hash_returns_error(self):
-        response = requests.post(ORDERS_URL, json={'ingredients': [INVALID_INGREDIENT_HASH]})
+        response = StellarBurgersAPI.create_order(INVALID_INGREDIENT_HASH)
 
         assert response.status_code == 500

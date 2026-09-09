@@ -1,9 +1,8 @@
 import allure
 import pytest
-import requests
 
+from api import StellarBurgersAPI
 from data import (USER_ALREADY_EXISTS_MESSAGE, REQUIRED_FIELDS_MESSAGE)
-from urls import REGISTER_USER_URL
 
 
 @allure.feature('Создание пользователя')
@@ -11,7 +10,7 @@ class TestCreateUser:
 
     @allure.title('Создание уникального пользователя')
     def test_create_unique_user_success(self, user_data):
-        response = requests.post(REGISTER_USER_URL, json=user_data)
+        response = StellarBurgersAPI.register_user(user_data)
 
         response_data = response.json()
 
@@ -24,7 +23,7 @@ class TestCreateUser:
 
     @allure.title('Создание пользователя, который уже зарегистрирован')
     def test_create_existing_user_returns_error(self, registered_user):
-        response = requests.post(REGISTER_USER_URL, json=registered_user['user_data'])
+        response = StellarBurgersAPI.register_user(registered_user['user_data'])
 
         response_data = response.json()
 
@@ -41,7 +40,7 @@ class TestCreateUser:
         incomplete_data = user_data.copy()
         incomplete_data.pop(missing_field)
 
-        response = requests.post(REGISTER_USER_URL, json=incomplete_data)
+        response = StellarBurgersAPI.register_user(incomplete_data)
 
         response_data = response.json()
 
